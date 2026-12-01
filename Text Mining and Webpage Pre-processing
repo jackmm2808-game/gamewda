@@ -1,0 +1,39 @@
+package:python -m pip install requests beautifulsoup4 pandas
+
+#Demonstrate Text Mining and Webpage Pre-processing using meta information from the web pages (Local/Online).
+import requests
+from bs4 import BeautifulSoup
+import pandas as pd
+import re
+from collections import Counter
+urls = [
+    "https://www.wikipedia.org/",
+    "https://www.python.org/",
+    "https://www.openai.com/"
+]
+data = []
+for url in urls:
+    response = requests.get(url)
+    soup = BeautifulSoup(response.text, "html.parser")
+
+    title = soup.title.text if soup.title else ""
+
+    desc = soup.find("meta", attrs={"name": "description"})
+    description = desc["content"] if desc else ""
+
+    data.append([url, title, description])
+df = pd.DataFrame(data, columns=["URL", "Title", "Description"])
+print("Website Data:")
+print(df)
+def clean(text):
+    text = text.lower()
+    text = re.sub(r'[^a-z0-9\s]', '', text)
+    return text
+df["Clean_Title"] = df["Title"].apply(clean)
+print("\nCleaned Data:")
+print(df)
+words = " ".join(df["Clean_Title"]).split()
+print("\nTop 10 Words:")
+print(Counter(words).most_common(10))
+df.to_csv("web_mining_data.csv", index=False)
+print("\nData Saved Successfully!")
