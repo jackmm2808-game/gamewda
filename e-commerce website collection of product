@@ -1,0 +1,69 @@
+package : python -m pip install requests beautifulsoup4 pandas
+
+1. #Scrape Product Data from Books to Scrape
+import requests
+from bs4 import BeautifulSoup
+import pandas as pd
+
+url = "https://books.toscrape.com/"
+
+response = requests.get(url)
+soup = BeautifulSoup(response.text, "html.parser")
+
+books = soup.find_all("article", class_="product_pod")
+
+data = []
+
+for book in books:
+    title = book.h3.a["title"]
+
+    price = book.find("p", class_="price_color").text
+
+    availability = book.find(
+        "p", class_="instock availability"
+    ).text.strip()
+
+    data.append([title, price, availability])
+
+df = pd.DataFrame(
+    data,
+    columns=["Title", "Price", "Availability"]
+)
+
+print(df)
+
+df.to_csv("products.csv", index=False)
+
+print("Data saved successfully to products.csv")
+
+
+2. #Scrape Product Details from Amazon
+import requests
+from bs4 import BeautifulSoup
+
+url = "https://www.amazon.in/s?k=Apple+iPhone+16"
+
+headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
+    "Accept-Language": "en-IN,en;q=0.9"
+}
+
+response = requests.get(url, headers=headers, timeout=15)
+
+print("Status Code:", response.status_code)
+
+soup = BeautifulSoup(response.text, "html.parser")
+
+products = soup.find_all(
+    "div", {"data-component-type": "s-search-result"}
+)
+
+for product in products[:5]:
+
+    title = product.select_one("h2 span")
+    price = product.select_one(".a-price-whole")
+    rating = product.select_one(".a-icon-alt")
+
+    print("\nTitle:", title.get_text(strip=True) if title else "Not Found")
+    print("Price:", price.get_text(strip=True) if price else "Not Found")
+    print("Rating:", rating.get_text(strip=True) if rating else "Not Found")
