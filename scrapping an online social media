@@ -1,0 +1,38 @@
+package : python -m pip install requests beautifulsoup4 pandas
+
+#Demonstrate scrapping an online social media site for the data .Use python to scrape. information from twitter.
+import requests
+from bs4 import BeautifulSoup
+import pandas as pd
+
+url = "https://quotes.toscrape.com/"
+
+response = requests.get(url)
+
+soup = BeautifulSoup(response.text, "html.parser")
+
+quotes = soup.find_all("div", class_="quote")
+
+data = []
+
+for quote in quotes:
+    text = quote.find("span", class_="text").text
+    author = quote.find("small", class_="author").text
+
+    data.append([text, author])
+
+df = pd.DataFrame(data, columns=["Post", "Author"])
+
+print(df)
+
+df.to_csv("social_media_data.csv", index=False)
+
+print("\nData successfully saved!")
+
+print("\nTotal Records:", len(df))
+
+# Display DataFrame
+try:
+    display(df)
+except NameError:
+    print(df)
