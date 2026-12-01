@@ -1,0 +1,47 @@
+#To perform sentiment analysis on customer product reviews scraped from the web (or a sample dataset), and classify them as Positive, Negative, or Neutral.
+
+package: python -m pip install pandas textblob matplotlib wordcloud
+
+package : py -3.12 -m pip install pandas textblob matplotlib wordcloud
+
+
+import pandas as pd
+from textblob import TextBlob
+import matplotlib.pyplot as plt
+from wordcloud import WordCloud
+reviews = [
+    "This phone has excellent battery life and amazing camera quality!",
+    "Worst experience ever. The product stopped working after two days.",
+    "Pretty decent for the price, but could be better.",
+    "Absolutely love it! Worth every penny.",
+    "The packaging was poor but the product works fine.",
+    "Not satisfied with the sound quality.",
+    "Super fast delivery and great build quality!",
+    "Terrible customer support. I won’t buy again.",
+    "Average product. Okay for casual use.",
+    "Best purchase of the year! Totally recommended."
+]
+df = pd.DataFrame(reviews, columns=['Review'])
+def get_sentiment(review):
+    analysis = TextBlob(review)
+    polarity = analysis.sentiment.polarity
+
+    if polarity > 0.1:
+        return "Positive"
+    elif polarity < -0.1:
+        return "Negative"
+    else:
+        return "Neutral"
+
+df['Sentiment'] = df['Review'].apply(get_sentiment)
+print("Sample Sentiment Analysis Results:\n")
+print(df)
+sentiment_counts = df['Sentiment'].value_counts()
+
+plt.figure(figsize=(5,4))
+sentiment_counts.plot(kind='bar', color=['green','red','gray'])
+
+plt.title("Sentiment Distribution of Reviews")
+plt.xlabel("Sentiment")
+plt.ylabel("Count")
+plt.show()
